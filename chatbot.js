@@ -14,6 +14,20 @@
   var FORMATIONS = ["Formation normale", "Formation accélérée", "Formation express", "Recyclage", "Je ne sais pas encore"];
   var started = false, busy = false, sent = false, lastFocus = null;
   var data = {};
+  var ref = "";
+  var trap = null;
+
+  /* Référence du reçu : JH-AAMMJJ-XXXX */
+  function newRef() {
+    var d = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", end = "";
+    for (var i = 0; i < 4; i++) end += abc.charAt(Math.floor(Math.random() * abc.length));
+    return "JH-" + String(d.getFullYear()).slice(2) + two(d.getMonth() + 1) + two(d.getDate()) + "-" + end;
+  }
+  /* Mesure d'audience : sans effet tant que config.js n'a pas de code GoatCounter */
+  function track(name) {
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true });
+  }
 
   /* Parcours : chaque étape pose une question et valide la réponse */
   var steps = [ /* la liste est filtrée si la formation est déjà connue */
@@ -24,6 +38,8 @@
       type: "tel", placeholder: "Ex. 066123456", autocomplete: "tel",
       normalize: normalizePhone,
       validate: function (v) { return normalizePhone(v) ? "" : "Numéro invalide. Exemple : 066123456 ou +241 66 12 34 56."; } },
+    { key: "email", ask: "Votre adresse e-mail, pour recevoir un accusé de réception ? (facultatif)", type: "text", placeholder: "Ex. nom@gmail.com", autocomplete: "email", optional: true,
+      validate: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 80 ? "" : "Adresse e-mail invalide."; } },
     { key: "formation", ask: "Quelle formation vous intéresse ?", type: "choice", choices: FORMATIONS },
     { key: "code", ask: "Avez-vous déjà votre code (examen théorique) ?", type: "choice", choices: ["Oui", "Non", "En cours"] },
     { key: "quartier", ask: "Dans quel quartier de Libreville habitez-vous ? (facultatif)", type: "text", placeholder: "Ex. Akanda, Nzeng-Ayong…", optional: true,
@@ -55,11 +71,13 @@
     return el;
   }
   function addNode(node) { log.appendChild(node); log.scrollTop = log.scrollHeight; }
+  var turn = 0;
   function bot(text, cb) {
+    var mine = ++turn;
     var t = document.createElement("div");
     t.className = "typing"; t.textContent = "L'assistant écrit…";
     addNode(t);
-    setTimeout(function () { t.remove(); add(text, "bot"); if (cb) cb(); }, 450);
+    setTimeout(function () { t.remove(); if (mine !== turn) return; add(text, "bot"); if (cb) cb(); }, 450);
   }
   if (window.ResizeObserver) new ResizeObserver(function () { log.scrollTop = log.scrollHeight; }).observe(inputBox);
   function clearInput() { while (inputBox.firstChild) inputBox.removeChild(inputBox.firstChild); }
@@ -142,7 +160,7 @@
   }
 
   function labelLines() {
-    return [
+    var lines = [
       "Nom : " + data.nom,
       "WhatsApp : " + data.telephone,
       "Formation : " + data.formation,
@@ -151,6 +169,8 @@
       "Disponibilité : " + data.disponibilite,
       "Message : " + (data.message || "aucun")
     ];
+    if (data.email) lines.splice(2, 0, "E-mail : " + data.email);
+    return lines;
   }
 
   function recap() {
@@ -161,7 +181,9 @@
       label.className = "consent";
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "chat-consent";
       var span = document.createElement("span");
-      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription.";
+      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription. Elles sont transmises par un service de formulaire en ligne (Formspree).";
+      trap = document.createElement("input");
+      trap.type = "text"; trap.name = "_gotcha"; trap.className = "hp"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.setAttribute("aria-hidden", "true");
       label.appendChild(cb); label.appendChild(span);
       var err = document.createElement("p"); err.className = "err"; err.setAttribute("role", "alert");
       var row = document.createElement("div"); row.className = "row";
@@ -173,14 +195,14 @@
       });
       redo.addEventListener("click", reset);
       row.appendChild(ok); row.appendChild(redo);
-      wrap.appendChild(label); wrap.appendChild(row); wrap.appendChild(err);
+      wrap.appendChild(label); wrap.appendChild(trap); wrap.appendChild(row); wrap.appendChild(err);
       inputBox.appendChild(wrap);
       cb.focus();
     });
   }
 
   function whatsappLink() {
-    var text = "Bonjour, je souhaite m'inscrire à l'Auto-École Jhorry's.\n" + labelLines().join("\n");
+    var text = "Bonjour, je souhaite m'inscrire à l'Auto-École Jhorry's.\nRéférence : " + ref + "\n" + labelLines().join("\n");
     return "https://wa.me/" + (C.WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(text);
   }
 
@@ -201,6 +223,8 @@
   function submit() {
     if (busy || sent) return;
     busy = true;
+    if (!ref) ref = newRef();
+    var honey = trap ? trap.value : "";
     clearInput();
     add("Envoyer ma demande", "me");
     var wait = document.createElement("div"); wait.className = "typing"; wait.textContent = "Envoi en cours…";
@@ -221,12 +245,14 @@
     if (!configured()) { failed("formulaire Formspree non configuré"); return; }
 
     var payload = {
-      _subject: "Nouvelle inscription — " + data.nom,
+      _subject: "Nouvelle inscription " + ref + " — " + data.nom,
+      reference: ref,
       nom: data.nom, telephone_whatsapp: data.telephone, formation: data.formation,
       code_obtenu: data.code, quartier: data.quartier || "", disponibilite: data.disponibilite,
       message: data.message || "", source: "Site Auto-École Jhorry's (assistant)",
-      _gotcha: ""
+      _gotcha: honey
     };
+    if (data.email) payload.email = data.email;
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
     fetch(C.FORMSPREE_ENDPOINT, {
@@ -238,36 +264,84 @@
       clearTimeout(timer);
       if (!r.ok) throw new Error("HTTP " + r.status);
       sent = true; busy = false; wait.remove();
-      bot("Merci " + firstName(data.nom) + ", votre demande est bien envoyée. L'auto-école vous répond sur WhatsApp au " + data.telephone + ".", function () {
-        clearInput();
-        var row = document.createElement("div"); row.className = "row";
-        var done = document.createElement("button"); done.type = "button"; done.className = "chip primary"; done.textContent = "Fermer";
-        done.addEventListener("click", close);
-        row.appendChild(done); inputBox.appendChild(row);
-      });
+      track("inscription-envoyee");
+      saveToSheet(payload);
+      receipt();
     }).catch(function (e) { clearTimeout(timer); failed(e && e.message ? e.message : "erreur réseau"); });
   }
 
-  function reset() {
-    data = {}; idx = 0; sent = false; busy = false; steps = ALL_STEPS.slice();
+  /* Registre Google Sheet + accusé e-mail (facultatif, voir config.js) */
+  function saveToSheet(payload) {
+    if (!C.SHEET_ENDPOINT || payload._gotcha) return;
+    fetch(C.SHEET_ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }).catch(function () {});
+  }
+
+  /* Accusé de réception affiché à l'inscrit */
+  function receipt() {
+    var text = "✅ Accusé de réception\n\nMerci " + firstName(data.nom) + ", votre demande est bien envoyée.\n\nRéférence : " + ref +
+      "\nFormation : " + data.formation + "\n\nL'auto-école vous répond sur WhatsApp au " + data.telephone + ".\nFaites une capture d'écran pour garder votre référence.";
+    if (data.email && C.SHEET_ENDPOINT) text += "\nUn e-mail de confirmation doit aussi arriver à " + data.email + ".";
+    bot(text, function () {
+      var box = document.createElement("div");
+      box.className = "msg bot";
+      var a = document.createElement("a");
+      a.href = "https://wa.me/" + (C.WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent(
+        "Bonjour, je viens d'envoyer ma demande d'inscription (réf. " + ref + ", " + data.formation + "). Nom : " + data.nom + ".");
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "Confirmer aussi sur WhatsApp";
+      a.addEventListener("click", function () { track("clic-whatsapp-confirmation"); });
+      box.appendChild(a);
+      addNode(box);
+      clearInput();
+      var row = document.createElement("div"); row.className = "row";
+      var done = document.createElement("button"); done.type = "button"; done.className = "chip primary"; done.textContent = "Fermer";
+      done.addEventListener("click", close);
+      var again = document.createElement("button"); again.type = "button"; again.className = "chip"; again.textContent = "Nouvelle inscription";
+      again.addEventListener("click", reset);
+      row.appendChild(done); row.appendChild(again); inputBox.appendChild(row);
+    });
+  }
+
+  /* Formation choisie sur la page alors que l'assistant est déjà ouvert une première fois */
+  function changeChoice(choice) {
+    if (busy || data.formation === choice) return false;
+    if (sent) { reset(choice); return true; }
+    var at = -1;
+    steps.forEach(function (s, i) { if (s.key === "formation") at = i; });
+    var wasRecap = idx >= steps.length;
+    var pending = at > -1 && idx <= at;
+    data.formation = choice;
+    if (at > -1) { steps.splice(at, 1); if (at < idx) idx -= 1; }
+    add("Formation choisie : " + choice, "me");
+    if (wasRecap) recap(); else if (pending && idx === at) ask(); else return false;
+    return true;
+  }
+
+  function reset(preChoice) {
+    data = {}; idx = 0; ref = ""; sent = false; busy = false; steps = ALL_STEPS.slice();
     while (log.firstChild) log.removeChild(log.firstChild);
+    clearInput();
+    if (typeof preChoice === "string" && FORMATIONS.indexOf(preChoice) > -1) preset(preChoice);
     ask();
   }
 
   /* ---------- ouverture / fermeture ---------- */
+  function preset(choice) {
+    // la formation est déjà choisie depuis la page : on saute cette question
+    data.formation = choice;
+    steps = steps.filter(function (s) { return s.key !== "formation"; });
+  }
+
   function open(preChoice) {
+    track("ouverture-assistant");
     lastFocus = document.activeElement;
     root.hidden = false;
     launcher.hidden = true;
     if (!started) {
       started = true;
-      if (preChoice && FORMATIONS.indexOf(preChoice) > -1) {
-        // la formation est déjà choisie depuis la page : on saute cette question
-        data.formation = preChoice;
-        steps = steps.filter(function (s) { return s.key !== "formation"; });
-      }
+      if (preChoice && FORMATIONS.indexOf(preChoice) > -1) preset(preChoice);
       ask();
-    } else {
+    } else if (!(preChoice && FORMATIONS.indexOf(preChoice) > -1 && changeChoice(preChoice))) {
       var f = inputBox.querySelector("input,textarea,button"); if (f) f.focus();
     }
   }

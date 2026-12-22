@@ -185,3 +185,18 @@ document.querySelectorAll(".i3d > span").forEach(function (box) {
     fab.classList.toggle("away", entries[0].isIntersecting);
   }).observe(hero);
 })();
+
+/* Mesure d'audience GoatCounter : active seulement si config.js contient un code */
+(function () {
+  var code = (window.SITE_CONFIG || {}).GOATCOUNTER_CODE;
+  if (!code) return;
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+  document.head.appendChild(s);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-wa]");
+    if (a && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "clic-whatsapp", title: "clic-whatsapp", event: true });
+  });
+})();

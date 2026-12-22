@@ -17,5 +17,12 @@ window.SITE_CONFIG = {
   ADDRESS: "Derrière l'ambassade du Cameroun, Libreville",
   HOURS: "Du lundi au vendredi, de 8h à 18h (samedi : formation express)",
 
-  BUSINESS_NAME: "Auto-École Jhorry's"
+  BUSINESS_NAME: "Auto-École Jhorry's",
+
+  // 5) Registre Google Sheet + accusé de réception par e-mail : adresse de l'application Web
+  //    Apps Script (https://script.google.com/macros/s/.../exec). Vide = désactivé.
+  SHEET_ENDPOINT: "",
+
+  // 6) Mesure d'audience GoatCounter : code du compte (ex. "jhorrys"). Vide = désactivé.
+  GOATCOUNTER_CODE: ""
 };
