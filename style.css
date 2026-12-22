@@ -275,3 +275,22 @@ footer .legal{border-top:1px solid rgba(255,255,255,.2);margin-top:22px;padding-
   h2.a::after{scale:0 1;transition:scale .6s ease calc(var(--d,0s) + .35s)}
   h2.a.in::after{scale:1 1}
 }
+
+/* Icônes 3D WhatsApp et TikTok */
+.social{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-weight:700;color:var(--navy);border-radius:10px}
+.social small{font-size:13px}
+.social.line{flex-direction:row;gap:10px}
+.i3d{--s:60px;display:block;width:var(--s);height:var(--s);perspective:600px;flex:none}
+.i3d.mid{--s:48px}
+.i3d.mini{--s:34px}
+.i3d>span{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;filter:none}
+.i3d img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden}
+.cta{align-items:center}
+.socials{display:flex;gap:16px;margin:6px 0 10px}
+footer .socials a{margin:0}
+@media(prefers-reduced-motion:no-preference){
+  .i3d>span{animation:tourne 4s linear infinite}
+  .social:hover .i3d>span,.social:focus-visible .i3d>span{animation-play-state:paused}
+  @keyframes tourne{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+}
+footer .cols .i3d img{width:100%;height:100%;background:none;padding:0;margin:0;border-radius:0}

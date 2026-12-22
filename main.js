@@ -155,3 +155,18 @@
     });
   });
 })();
+
+/* Icônes 3D : empile des copies pour donner de l'épaisseur, avec une face lisible à l'avant et à l'arrière */
+document.querySelectorAll(".i3d > span").forEach(function (box) {
+  var face = box.firstElementChild;
+  function layer(z, flip, dark) {
+    var c = face.cloneNode(true);
+    c.style.transform = "translateZ(" + z + "px)" + (flip ? " rotateY(180deg)" : "");
+    if (dark) { c.style.filter = "brightness(.55)"; c.style.backfaceVisibility = "visible"; }
+    box.appendChild(c);
+  }
+  for (var z = -3; z <= 3; z++) layer(z, false, true);
+  layer(4, false, false);
+  layer(-4, true, false);
+  box.removeChild(face);
+});
