@@ -10,3 +10,23 @@
     if (!C[el.getAttribute("data-if")]) el.remove();
   });
 })();
+
+/* Galerie : défilement de gauche à droite (désactivé si l'utilisateur limite les animations) */
+(function () {
+  var box = document.querySelector(".marquee");
+  var btn = document.querySelector(".btn-pause");
+  if (!box || !btn || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var track = box.querySelector(".track");
+  Array.prototype.slice.call(track.children).forEach(function (fig) {
+    var copy = fig.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    track.appendChild(copy);
+  });
+  box.classList.add("run");
+  btn.hidden = false;
+  btn.addEventListener("click", function () {
+    var paused = box.classList.toggle("paused");
+    btn.setAttribute("aria-pressed", String(paused));
+    btn.textContent = paused ? "Reprendre le défilement" : "Mettre en pause";
+  });
+})();

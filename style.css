@@ -104,7 +104,7 @@ footer p{margin:0 0 6px}
 /* Visuels et tarifs */
 .brand img{display:block;height:52px;width:auto}
 .hero-photo{margin:0}
-.hero-photo img,.gallery img{display:block;width:100%;height:auto;border-radius:8px}
+.hero-photo img,.marquee img{display:block;width:100%;height:auto;border-radius:8px}
 .band{background:var(--navy);padding:6px 0}
 .band .hero-card{padding:12px 0}
 .band ul{display:grid;gap:0 24px}
@@ -114,9 +114,14 @@ footer p{margin:0 0 6px}
 .exam{margin-top:26px}
 .exam ul{list-style:none;padding:0;margin:0 0 12px;max-width:30em}
 .exam li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
-.gallery{display:grid;gap:16px}
-.gallery figure{margin:0}
-.gallery img{aspect-ratio:4/3;object-fit:cover}
-.gallery .portrait img{object-position:top}
-.gallery figcaption{font-weight:600;margin-top:6px}
-@media(min-width:760px){.gallery{grid-template-columns:repeat(3,1fr)}}
+.marquee{overflow-x:auto}
+.track{display:flex;width:max-content}
+.marquee figure{margin:0 16px 0 0;width:min(78vw,320px);flex:none}
+.marquee img{aspect-ratio:4/3;object-fit:cover}
+.marquee .portrait img{object-position:top}
+.marquee figcaption{font-weight:600;margin-top:6px}
+.marquee.run{overflow:hidden}
+.run .track{animation:defile 45s linear infinite}
+.run:hover .track,.run:focus .track,.run.paused .track{animation-play-state:paused}
+@keyframes defile{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.btn-pause{margin-top:14px;background:none;border:1px solid var(--navy);color:var(--navy);border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
