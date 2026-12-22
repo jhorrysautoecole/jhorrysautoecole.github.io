@@ -305,3 +305,53 @@ footer .cols .i3d img{width:100%;height:100%;background:none;padding:0;margin:0;
 .launcher .i3d{filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .launcher>span:last-child{background:#fff;color:var(--navy);border-radius:999px;padding:2px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .launcher:hover .i3d>span,.launcher:focus-visible .i3d>span{animation-play-state:paused}
+
+/* En-tête : vidéo visible, voile allégé */
+.hero.has-video::after {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.86) 0,
+    rgba(255,255,255,.74) 42%,
+    rgba(255,255,255,.15) 62%,
+    rgba(255,255,255,0) 100%);
+}
+.hero.has-video .hero-grid p {
+  text-shadow: 0 0 8px #fff, 0 0 3px #fff;
+  font-weight: 600;
+}
+
+/* Ordinateur : photo du véhicule réduite en bas à droite */
+@media (min-width: 860px) {
+  .hero.has-video .hero-photo {
+    align-self: end;
+    justify-self: end;
+    width: 56%;
+    margin-bottom: -60px;
+  }
+}
+
+/* Mobile : vidéo en fond, dégagée en haut, texte sur fond clair dessous */
+@media (max-width: 859px) {
+  .hero.has-video { padding-top: calc(100vw * .5); }
+  .hero.has-video .hero-video {
+    bottom: auto;
+    height: auto;
+    aspect-ratio: 640 / 338;
+  }
+  .hero.has-video::after {
+    background: linear-gradient(180deg,
+      rgba(244,244,244,0) 0,
+      rgba(244,244,244,0) calc(100vw * .4),
+      #f4f4f4 calc(100vw * .528));
+  }
+}
+
+/* Grand écran : garder les têtes dans le cadre */
+@media (min-width: 860px) {
+  .hero.has-video .hero-video { object-position: 50% 15%; }
+}
+
+/* Boutons d'action et bouton flottant */
+.cta .btn{min-height:48px;padding:14px 22px}
+.launcher,.launcher:hover{background:var(--red);border-radius:999px;padding:14px 22px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.launcher:hover{background:#7d1a20}
+.launcher.away{visibility:hidden}

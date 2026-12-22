@@ -97,14 +97,19 @@
   var btn = document.querySelector(".video-toggle");
   if (!v || !btn) return;
   var saving = navigator.connection && navigator.connection.saveData;
-  if (saving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /* Connexion lente ou économie de données : image fixe, la vidéo se charge seulement sur demande */
+  var net = navigator.connection;
+  var slow = saving || (net && /(^|-)(2g|3g)$/.test(net.effectiveType || ""));
   function label() { btn.textContent = v.paused ? "Lire la vidéo" : "Pause vidéo"; }
   v.muted = true;
-  v.src = v.getAttribute("data-src");
   v.addEventListener("play", label);
   v.addEventListener("pause", label);
-  btn.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
+  btn.addEventListener("click", function () { if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+    if (v.paused) v.play(); else v.pause(); });
   btn.hidden = false;
+  if (slow) { label(); return; }
+  v.src = v.getAttribute("data-src");
   var p = v.play();
   if (p && p.catch) p.catch(label);
 })();
@@ -170,3 +175,13 @@ document.querySelectorAll(".i3d > span").forEach(function (box) {
   layer(-4, true, false);
   box.removeChild(face);
 });
+
+/* Bouton flottant : affiché seulement une fois l'en-tête dépassé */
+(function () {
+  var hero = document.querySelector(".hero");
+  var fab = document.getElementById("chat-launcher");
+  if (!hero || !fab || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (entries) {
+    fab.classList.toggle("away", entries[0].isIntersecting);
+  }).observe(hero);
+})();
