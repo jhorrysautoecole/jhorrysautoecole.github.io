@@ -14,7 +14,7 @@ Tant que l'adresse contient `VOTRE_ID`, l'assistant propose d'envoyer la demande
 
 ## Charte
 Couleurs : marine #0C284D, rouge #982128, blanc et gris #F4F4F4. Police : Source Sans 3.
-Le logo officiel n'est pas inclus (pas de fichier vectoriel disponible) : le nom est écrit en texte simple.
+Logo et photos (dossier img/) : captures issues du compte TikTok @jhorryslemoniteur, à remplacer par les fichiers originaux de l'auto-école.
 
 ## Publication
 GitHub Pages, branche `main`, dossier racine.

@@ -14,8 +14,8 @@ window.SITE_CONFIG = {
   TIKTOK_URL: "https://www.tiktok.com/@jhorryslemoniteur",
 
   // 4) À compléter quand l'auto-école les confirme (laisser vide pour masquer la ligne)
-  ADDRESS: "",
-  HOURS: "",
+  ADDRESS: "Derrière l'ambassade du Cameroun, Libreville",
+  HOURS: "8h00 à 18h45",
 
   BUSINESS_NAME: "Auto-École Jhorry's"
 };
