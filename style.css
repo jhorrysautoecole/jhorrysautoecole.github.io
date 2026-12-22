@@ -125,3 +125,10 @@ footer p{margin:0 0 6px}
 .run:hover .track,.run:focus .track,.run.paused .track{animation-play-state:paused}
 @keyframes defile{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .btn-pause{margin-top:14px;background:none;border:1px solid var(--navy);color:var(--navy);border-radius:6px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+
+/* Témoignages vidéo */
+.videos{display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.videos figure{margin:0;width:min(325px,100%)}
+.videos iframe{display:block;width:100%;height:auto;aspect-ratio:325/578;border:0;border-radius:8px;background:#000}
+.videos figcaption{font-weight:600;margin-top:8px}
+.alt#contact li{background:#fff}
