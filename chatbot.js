@@ -265,6 +265,8 @@
       if (!r.ok) throw new Error("HTTP " + r.status);
       sent = true; busy = false; wait.remove();
       track("inscription-envoyee");
+      /* GA4 : inscription confirmée, sans nom, téléphone, e-mail ni référence */
+      if (!honey && typeof window.gtag === "function") window.gtag("event", "generate_lead", { formation: data.formation });
       saveToSheet(payload);
       receipt();
     }).catch(function (e) { clearTimeout(timer); failed(e && e.message ? e.message : "erreur réseau"); });
