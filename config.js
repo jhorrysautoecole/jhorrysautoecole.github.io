@@ -15,7 +15,7 @@ window.SITE_CONFIG = {
 
   // 4) À compléter quand l'auto-école les confirme (laisser vide pour masquer la ligne)
   ADDRESS: "Derrière l'ambassade du Cameroun, Libreville",
-  HOURS: "Du lundi au vendredi, de 8h à 18h",
+  HOURS: "Du lundi au vendredi, de 8h à 18h (samedi : formation express)",
 
   BUSINESS_NAME: "Auto-École Jhorry's"
 };

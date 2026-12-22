@@ -145,3 +145,10 @@ footer p{margin:0 0 6px}
 #formations .choosing .card.picked{opacity:1;transform:translateY(-6px);border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 12px 28px rgba(152,33,40,.2)}
 .price{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){#formations .card,.chooser button{transition:none}}
+
+/* Mise en lumière de la case survolée (souris) ou touchée */
+@media(hover:hover){
+  #formations .cards:has(.card:hover) .card:not(:hover){opacity:.5}
+  #formations .cards .card.card:hover{opacity:1;transform:translateY(-6px) scale(1.03);background:linear-gradient(180deg,#fff3d6,#fff 65%);border-color:#f0b429;border-top-color:var(--red);box-shadow:0 0 0 2px #f0b429,0 0 32px 6px rgba(240,180,41,.55)}
+}
+#formations .card:active{background:#fff3d6;box-shadow:0 0 0 2px #f0b429,0 0 24px 4px rgba(240,180,41,.5)}
