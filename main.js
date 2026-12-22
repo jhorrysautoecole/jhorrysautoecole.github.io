@@ -90,3 +90,21 @@
   }, { threshold: 0.25 });
   cards.forEach(function (card) { card.classList.add("reveal"); seen.observe(card); });
 })();
+
+/* Vidéo d'en-tête : non chargée en mode économie de données ou animations limitées */
+(function () {
+  var v = document.querySelector(".hero-video");
+  var btn = document.querySelector(".video-toggle");
+  if (!v || !btn) return;
+  var saving = navigator.connection && navigator.connection.saveData;
+  if (saving || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function label() { btn.textContent = v.paused ? "Lire la vidéo" : "Pause vidéo"; }
+  v.muted = true;
+  v.src = v.getAttribute("data-src");
+  v.addEventListener("play", label);
+  v.addEventListener("pause", label);
+  btn.addEventListener("click", function () { if (v.paused) v.play(); else v.pause(); });
+  btn.hidden = false;
+  var p = v.play();
+  if (p && p.catch) p.catch(label);
+})();

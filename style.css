@@ -152,3 +152,14 @@ footer p{margin:0 0 6px}
   #formations .cards .card.card:hover{opacity:1;transform:translateY(-6px) scale(1.03);background:linear-gradient(180deg,#fff3d6,#fff 65%);border-color:#f0b429;border-top-color:var(--red);box-shadow:0 0 0 2px #f0b429,0 0 32px 6px rgba(240,180,41,.55)}
 }
 #formations .card:active{background:#fff3d6;box-shadow:0 0 0 2px #f0b429,0 0 24px 4px rgba(240,180,41,.5)}
+
+/* Vidéo en fond d'en-tête */
+.hero.has-video{position:relative;overflow:hidden;background:var(--navy);isolation:isolate}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero.has-video::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,40,77,.88),rgba(12,40,77,.55))}
+.has-video .hero-grid{color:#fff;position:relative}
+.has-video h1,.has-video .lead,.has-video .small{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.has-video .kicker{color:#fff;display:inline-block;background:var(--red);padding:3px 10px;border-radius:4px}
+.has-video .btn-ghost{background:transparent;color:#fff;border-color:#fff}
+.video-toggle{position:absolute;left:20px;bottom:-36px;min-height:32px;padding:4px 12px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(12,40,77,.7);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.has-video :focus-visible{outline-color:#fff}
