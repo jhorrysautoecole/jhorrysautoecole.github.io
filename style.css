@@ -132,3 +132,16 @@ footer p{margin:0 0 6px}
 .videos iframe{display:block;width:100%;height:auto;aspect-ratio:325/578;border:0;border-radius:8px;background:#000}
 .videos figcaption{font-weight:600;margin-top:8px}
 .alt#contact li{background:#fff}
+
+/* Formations animées */
+.chooser{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:18px}
+.chooser span{font-weight:600}
+.chooser button{min-height:44px;padding:8px 16px;border:1px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
+.chooser button[aria-pressed="true"]{background:var(--navy);color:#fff}
+#formations .card{transition:opacity .5s,transform .3s,box-shadow .3s,border-color .3s}
+#formations .card.reveal:not(.in){opacity:0;transform:translateY(28px)}
+#formations .card:hover,#formations .card:focus-within{transform:translateY(-6px);box-shadow:0 12px 28px rgba(12,40,77,.16);border-top-color:var(--red)}
+#formations .choosing .card:not(.picked){opacity:.45}
+#formations .choosing .card.picked{opacity:1;transform:translateY(-6px);border-color:var(--red);box-shadow:0 0 0 2px var(--red),0 12px 28px rgba(152,33,40,.2)}
+.price{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#formations .card,.chooser button{transition:none}}

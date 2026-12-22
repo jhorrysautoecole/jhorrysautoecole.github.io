@@ -30,3 +30,63 @@
     btn.textContent = paused ? "Reprendre le défilement" : "Mettre en pause";
   });
 })();
+
+/* Formations : choix par délai, apparition des cartes et prix animés */
+(function () {
+  var sec = document.getElementById("formations");
+  var grid = sec && sec.querySelector(".cards");
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.children);
+  if (cards.length !== 4) return;
+
+  var bar = document.createElement("div");
+  bar.className = "chooser";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Choisir selon votre délai");
+  bar.innerHTML = "<span>Vous voulez…</span>";
+  [["2 semaines", 2], ["1 mois", 1], ["2 mois", 0], ["Reprendre le volant", 3]].forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c[0];
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      bar.querySelectorAll("button").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", String(on));
+      grid.classList.toggle("choosing", on);
+      cards.forEach(function (card, i) { card.classList.toggle("picked", on && i === c[1]); });
+      if (on) cards[c[1]].scrollIntoView({ block: "nearest" });
+    });
+    bar.appendChild(b);
+  });
+  grid.parentNode.insertBefore(bar, grid);
+
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  function count(card) {
+    var node = card.querySelector(".price").firstChild;
+    var text = node.textContent;
+    var end = parseInt(text.replace(/\D/g, ""), 10);
+    var start = null;
+    function step(t) {
+      if (start === null) start = t;
+      var p = Math.min((t - start) / 900, 1);
+      if (p === 1) { node.textContent = text; return; }
+      var v = Math.round(end * (1 - Math.pow(1 - p, 3)) / 1000) * 1000;
+      node.textContent = String(v).replace(/\B(?=(\d{3})+$)/g, " ") + " FCFA";
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var seen = new IntersectionObserver(function (entries) {
+    var delay = 0;
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      setTimeout(function () { e.target.classList.add("in"); count(e.target); }, delay);
+      delay += 120;
+    });
+  }, { threshold: 0.25 });
+  cards.forEach(function (card) { card.classList.add("reveal"); seen.observe(card); });
+})();
