@@ -108,3 +108,50 @@
   var p = v.play();
   if (p && p.catch) p.catch(label);
 })();
+
+/* Apparition progressive des textes au défilement */
+(function () {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var groups = [
+    [".trust li"], [".eyebrow"], [".sec h2"], [".sec-lead"], [".chooser"], [".exam h3"],
+    [".exam li", "a-left"], [".exam .small"], [".facts li"], [".about p:not(.eyebrow)"],
+    [".about .ticks li", "a-left"], [".about-photo figcaption", "a-left"], [".find"],
+    [".steps li", "a-left"], [".ready h2"], [".ready p"]
+  ];
+
+  function count(node) {
+    var text = node.textContent;
+    var end = parseInt(text.replace(/\D/g, ""), 10);
+    var start = null;
+    function step(t) {
+      if (start === null) start = t;
+      var p = Math.min((t - start) / 900, 1);
+      if (p === 1) { node.textContent = text; return; }
+      var v = Math.round(end * (1 - Math.pow(1 - p, 3)) / 1000) * 1000;
+      node.textContent = String(v).replace(/\B(?=(\d{3})+$)/g, " ") + " FCFA";
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target;
+      seen.unobserve(el);
+      el.classList.add("in");
+      var price = el.matches(".exam li") && el.querySelector("b");
+      if (price) count(price);
+    });
+  }, { threshold: 0.2 });
+
+  groups.forEach(function (g) {
+    document.querySelectorAll(g[0]).forEach(function (el) {
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      if (el.tagName === "LI") el.style.setProperty("--d", (i * 0.12) + "s");
+      el.classList.add("a");
+      if (g[1]) el.classList.add(g[1]);
+      seen.observe(el);
+    });
+  });
+})();
