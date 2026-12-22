@@ -38,7 +38,7 @@
       type: "tel", placeholder: "Ex. 066123456", autocomplete: "tel",
       normalize: normalizePhone,
       validate: function (v) { return normalizePhone(v) ? "" : "Numéro invalide. Exemple : 066123456 ou +241 66 12 34 56."; } },
-    { key: "email", ask: "Votre adresse e-mail, pour recevoir un accusé de réception ? (facultatif)", type: "text", placeholder: "Ex. nom@gmail.com", autocomplete: "email", optional: true,
+    { key: "email", ask: C.SHEET_ENDPOINT ? "Votre adresse e-mail, pour recevoir un accusé de réception ? (facultatif)" : "Votre adresse e-mail ? (facultatif)", type: "text", placeholder: "Ex. nom@gmail.com", autocomplete: "email", optional: true,
       validate: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 80 ? "" : "Adresse e-mail invalide."; } },
     { key: "formation", ask: "Quelle formation vous intéresse ?", type: "choice", choices: FORMATIONS },
     { key: "code", ask: "Avez-vous déjà votre code (examen théorique) ?", type: "choice", choices: ["Oui", "Non", "En cours"] },
