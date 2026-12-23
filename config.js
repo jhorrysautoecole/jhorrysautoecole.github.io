@@ -21,7 +21,7 @@ window.SITE_CONFIG = {
 
   // 5) Registre Google Sheet + accusé de réception par e-mail : adresse de l'application Web
   //    Apps Script (https://script.google.com/macros/s/.../exec). Vide = désactivé.
-  SHEET_ENDPOINT: "",
+  SHEET_ENDPOINT: "https://script.google.com/macros/s/AKfycbxVYDzOb6usJezBAsPtinqlVflzrE2oPw53pqzSwb_wCkx4UBz9CSmpQUJtPS8-HtZmjg/exec",
 
   // 6) Mesure d'audience GoatCounter : code du compte (ex. "jhorrys"). Vide = désactivé.
   GOATCOUNTER_CODE: ""
