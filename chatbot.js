@@ -181,7 +181,7 @@
       label.className = "consent";
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "chat-consent";
       var span = document.createElement("span");
-      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription. Elles sont transmises par un service de formulaire en ligne (Formspree).";
+      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription. Elles sont transmises par un service de formulaire en ligne (Formspree) et enregistrées dans un tableur Google Sheets.";
       trap = document.createElement("input");
       trap.type = "text"; trap.name = "_gotcha"; trap.className = "hp"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.setAttribute("aria-hidden", "true");
       label.appendChild(cb); label.appendChild(span);
