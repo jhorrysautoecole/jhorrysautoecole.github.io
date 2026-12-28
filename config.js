@@ -24,5 +24,10 @@ window.SITE_CONFIG = {
   SHEET_ENDPOINT: "https://script.google.com/macros/s/AKfycbxVYDzOb6usJezBAsPtinqlVflzrE2oPw53pqzSwb_wCkx4UBz9CSmpQUJtPS8-HtZmjg/exec",
 
   // 6) Mesure d'audience GoatCounter : code du compte (ex. "jhorrys"). Vide = désactivé.
-  GOATCOUNTER_CODE: ""
+  GOATCOUNTER_CODE: "",
+
+  // 7) Assistant IA (Cloudflare Workers AI, offre gratuite) : adresse du Worker et clé de site
+  //    Turnstile (publique). Vide = les questions libres sont renvoyées vers WhatsApp.
+  ASSISTANT_URL: "https://jae.abaghaabessolo.workers.dev",
+  TURNSTILE_SITEKEY: "0x4AAAAAAHGKEJYFP3_bO1Rm"
 };

@@ -1,4 +1,4 @@
-/* Assistant d'inscription conversationnel — Auto-École Jhorry's
+/* Jae, assistant d'information et d'inscription — Auto-École Jhorry's
    Pas de dépendance. Les saisies sont affichées avec textContent (jamais innerHTML).
    Envoi : Formspree (JSON). Repli : message WhatsApp prérempli. */
 (function () {
@@ -32,7 +32,7 @@
 
   /* Parcours : chaque étape pose une question et valide la réponse */
   var steps = [ /* la liste est filtrée si la formation est déjà connue */
-    { key: "nom", ask: "Bonjour, je suis l'assistant de l'Auto-École Jhorry's. Je vais vous poser quelques questions pour votre inscription.\n\nQuel est votre nom complet ?",
+    { key: "nom", ask: "Je vais vous poser quelques questions pour votre inscription.\n\nQuel est votre nom complet ?",
       type: "text", placeholder: "Nom et prénom", autocomplete: "name",
       validate: function (v) { return v.length >= 3 && /\S+\s+\S+|\S{3,}/.test(v) ? "" : "Indiquez votre nom (3 lettres minimum)."; } },
     { key: "telephone", ask: function () { return "Merci " + firstName(data.nom) + ". Quel est votre numéro WhatsApp ? Nous vous répondrons dessus."; },
@@ -182,19 +182,22 @@
       label.className = "consent";
       var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "chat-consent";
       var span = document.createElement("span");
-      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription. Elles sont transmises par un service de formulaire en ligne (Formspree) et enregistrées dans un tableur Google Sheets et dans Airtable.";
+      span.textContent = "J'accepte que l'Auto-École Jhorry's utilise ces informations pour me recontacter au sujet de mon inscription. Elles sont " + (aiReady() ? "traitées par Jae, une intelligence artificielle hébergée par Cloudflare, " : "") + "transmises par un service de formulaire en ligne (Formspree) et enregistrées dans un tableur Google Sheets et dans Airtable.";
       trap = document.createElement("input");
       trap.type = "text"; trap.name = "_gotcha"; trap.className = "hp"; trap.tabIndex = -1; trap.autocomplete = "off"; trap.setAttribute("aria-hidden", "true");
       label.appendChild(cb); label.appendChild(span);
       var err = document.createElement("p"); err.className = "err"; err.setAttribute("role", "alert");
       var row = document.createElement("div"); row.className = "row";
       var ok = document.createElement("button"); ok.type = "button"; ok.className = "chip primary"; ok.textContent = "Envoyer ma demande";
-      var redo = document.createElement("button"); redo.type = "button"; redo.className = "chip"; redo.textContent = "Recommencer";
+      var redo = document.createElement("button"); redo.type = "button"; redo.className = "chip"; redo.textContent = aiReady() ? "Corriger" : "Recommencer";
       ok.addEventListener("click", function () {
         if (!cb.checked) { err.textContent = "Cochez la case pour envoyer."; cb.focus(); return; }
         submit();
       });
-      redo.addEventListener("click", reset);
+      redo.addEventListener("click", function () {
+        if (!aiReady()) { reset(); return; }
+        clearInput(); bot("Que souhaitez-vous corriger ?", function () { messageForm(); });
+      });
       row.appendChild(ok); row.appendChild(redo);
       wrap.appendChild(label); wrap.appendChild(trap); wrap.appendChild(row); wrap.appendChild(err);
       inputBox.appendChild(wrap);
@@ -309,6 +312,11 @@
   function changeChoice(choice) {
     if (busy || data.formation === choice) return false;
     if (sent) { reset(choice); return true; }
+    if (aiReady()) {
+      if (fiche.formation === choice) return false;
+      if (history.length) askJae("Je choisis : " + choice + ". Je veux m'inscrire."); else greet(true, choice);
+      return true;
+    }
     var at = -1;
     steps.forEach(function (s, i) { if (s.key === "formation") at = i; });
     var wasRecap = idx >= steps.length;
@@ -324,8 +332,135 @@
     data = {}; idx = 0; ref = ""; sent = false; busy = false; steps = ALL_STEPS.slice();
     while (log.firstChild) log.removeChild(log.firstChild);
     clearInput();
-    if (typeof preChoice === "string" && FORMATIONS.indexOf(preChoice) > -1) preset(preChoice);
+    var known = typeof preChoice === "string" && FORMATIONS.indexOf(preChoice) > -1;
+    if (C.ASSISTANT_URL && C.TURNSTILE_SITEKEY) { manual = false; greet(true, known ? preChoice : ""); return; }
+    if (known) preset(preChoice);
     ask();
+  }
+
+  /* ---------- Jae : l'IA répond aux questions et prend l'inscription ---------- */
+  var history = [], fiche = {}, manual = false, widget = null, tokenWait = null;
+  function aiReady() { return !manual && !!C.ASSISTANT_URL && !!C.TURNSTILE_SITEKEY; }
+
+  function chip(label, fn, primary) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = primary ? "chip primary" : "chip"; b.textContent = label;
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function questionLink(label, question) {
+    var box = document.createElement("div"); box.className = "msg bot";
+    var a = document.createElement("a");
+    a.href = "https://wa.me/" + (C.WHATSAPP_NUMBER || "") + "?text=" + encodeURIComponent("Bonjour, " + (question || "j'ai une question."));
+    a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
+    box.appendChild(a); addNode(box);
+  }
+  var NOTICE = "Je suis une intelligence artificielle (service Cloudflare) : je peux me tromper, l'auto-école confirme tout sur WhatsApp.";
+  var FIRST = "Quelle formation vous intéresse : normale, accélérée, express ou recyclage ?";
+  /* Première phrase, écrite d'avance ; la suite est menée par l'IA */
+  function greet(enrolNow, choice) {
+    history = []; fiche = {}; data = {};
+    var text = "Bonjour, je suis Jae, l'assistant de l'Auto-École Jhorry's. ";
+    if (enrolNow) {
+      fiche = { inscription: true, formation: choice || "" };
+      var q = choice ? "Quel est votre nom complet ?" : FIRST;
+      text += "Je prends votre inscription" + (choice ? " (" + choice + ")" : "") + ".\n" + NOTICE + "\n\n" + q;
+      history = [{ role: "user", content: "Je veux m'inscrire" + (choice ? " : " + choice : "") }, { role: "assistant", content: q }];
+    } else text += "Je réponds à vos questions et je prends votre inscription.\n" + NOTICE + "\n\nQue puis-je faire pour vous ?";
+    bot(text, function () { messageForm(enrolNow ? (choice ? [] : ["Formation normale", "Formation accélérée", "Formation express", "Recyclage"]) : ["Je veux m'inscrire", "Quels sont les tarifs ?", "Où êtes-vous et à quelle heure ?"]); });
+  }
+  function messageForm(suggestions) {
+    clearInput();
+    var form = document.createElement("form"); form.noValidate = true;
+    var field = document.createElement("input");
+    field.type = "text"; field.maxLength = 300; field.placeholder = "Votre message"; field.autocomplete = "off";
+    field.setAttribute("aria-label", "Votre message à Jae");
+    var go = document.createElement("button"); go.type = "submit"; go.className = "chip primary"; go.textContent = "Envoyer";
+    form.appendChild(field); form.appendChild(go);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = field.value.trim();
+      if (q) askJae(q); else field.focus();
+    });
+    if (suggestions && suggestions.length) {
+      var row = document.createElement("div"); row.className = "row"; row.style.marginBottom = "8px";
+      suggestions.forEach(function (t) { row.appendChild(chip(t, function () { askJae(t); })); });
+      inputBox.appendChild(row);
+    }
+    inputBox.appendChild(form); field.focus();
+  }
+  /* Secours si l'IA est indisponible : le formulaire guidé reprend ce qui est déjà connu */
+  function guided() {
+    manual = true; started = true; idx = 0; data = {}; steps = ALL_STEPS.slice();
+    if (fiche.formation) preset(fiche.formation);
+    clearInput(); ask();
+  }
+  /* Fiche complète : récapitulatif, consentement puis envoi */
+  function ficheToData() {
+    var v = function (x) { return !x || x === "aucun" ? "" : x; };
+    data = { nom: fiche.nom, telephone: fiche.telephone, email: v(fiche.email), formation: fiche.formation,
+      code: fiche.code, quartier: v(fiche.quartier), disponibilite: fiche.disponibilite, message: "" };
+  }
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    return new Promise(function (ok, ko) {
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onload = ok; s.onerror = function () { s.remove(); ko(new Error("Turnstile")); };
+      document.head.appendChild(s);
+    });
+  }
+  /* Un jeton anti-robot neuf par question */
+  function getToken() {
+    return loadTurnstile().then(function () {
+      return new Promise(function (ok, ko) {
+        var timer = setTimeout(function () { ko(new Error("délai")); }, 30000);
+        tokenWait = function (t) { clearTimeout(timer); if (t) ok(t); else ko(new Error("vérification")); };
+        if (widget === null) {
+          var box = document.createElement("div");
+          root.insertBefore(box, inputBox);
+          widget = window.turnstile.render(box, {
+            sitekey: C.TURNSTILE_SITEKEY, execution: "execute", appearance: "interaction-only", language: "fr",
+            callback: function (t) { tokenWait(t); }, "error-callback": function () { tokenWait(""); return true; }
+          });
+        } else window.turnstile.reset(widget);
+        window.turnstile.execute(widget);
+      });
+    });
+  }
+  function askJae(q) {
+    if (busy) return;
+    var mine = ++turn;
+    add(q, "me"); clearInput(); track("question-assistant");
+    var wait = document.createElement("div"); wait.className = "typing"; wait.textContent = "Jae écrit…";
+    addNode(wait);
+    var ctrl = window.AbortController ? new AbortController() : null, timer;
+    var sentMessages = history.concat([{ role: "user", content: q }]);
+    getToken().then(function (jeton) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      return fetch(C.ASSISTANT_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: sentMessages, fiche: fiche, jeton: jeton }), signal: ctrl ? ctrl.signal : undefined
+      });
+    }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        clearTimeout(timer); wait.remove();
+        if (mine !== turn) return;
+        if (!d.texte) throw new Error("réponse vide");
+        history = sentMessages.concat([{ role: "assistant", content: d.texte }]).slice(-12);
+        if (d.fiche && d.fiche.inscription && !fiche.inscription) track("inscription-par-assistant");
+        fiche = d.fiche || fiche;
+        add(d.texte, "bot");
+        if (d.pret) { ficheToData(); recap(); } else messageForm();
+      }).catch(function () {
+        clearTimeout(timer); wait.remove();
+        if (mine !== turn) return;
+        add("Je ne peux pas répondre pour le moment. Vous pouvez réessayer, vous inscrire par formulaire ou écrire à l'auto-école.", "bot");
+        questionLink("Écrire sur WhatsApp", fiche.inscription ? "je souhaite m'inscrire." : q);
+        messageForm();
+        var row = document.createElement("div"); row.className = "row"; row.style.marginTop = "8px";
+        row.appendChild(chip("M'inscrire par formulaire", guided)); inputBox.appendChild(row);
+      });
   }
 
   /* ---------- ouverture / fermeture ---------- */
@@ -335,12 +470,15 @@
     steps = steps.filter(function (s) { return s.key !== "formation"; });
   }
 
-  function open(preChoice) {
+  function open(preChoice, withMenu) {
     track("ouverture-assistant");
     lastFocus = document.activeElement;
     root.hidden = false;
     launcher.hidden = true;
-    if (!started) {
+    if (!started && aiReady()) {
+      started = true;
+      greet(!withMenu, preChoice && FORMATIONS.indexOf(preChoice) > -1 ? preChoice : "");
+    } else if (!started) {
       started = true;
       if (preChoice && FORMATIONS.indexOf(preChoice) > -1) preset(preChoice);
       ask();
@@ -354,7 +492,7 @@
   }
 
   document.querySelectorAll("[data-open-chat]").forEach(function (b) {
-    if (b === launcher) { b.addEventListener("click", function () { open(); }); return; }
+    if (b === launcher) { b.addEventListener("click", function () { open("", true); }); return; }
     b.addEventListener("click", function () { open(b.getAttribute("data-choice") || ""); });
   });
   closeBtn.addEventListener("click", close);
