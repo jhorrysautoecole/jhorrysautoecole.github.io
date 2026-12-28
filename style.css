@@ -73,12 +73,16 @@ footer p{margin:0 0 6px}
 .noscript{padding:12px 20px;background:var(--grey);margin:0}
 
 /* Lanceur et fenêtre du chatbot */
-.launcher{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 22px;font:700 17px var(--font);cursor:pointer}
+.launcher{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 20px 6px 6px;font:700 17px var(--font);cursor:pointer;display:flex;align-items:center;gap:10px}
+.launcher[hidden]{display:none}
+.launcher img{display:block;border-radius:50%}
 .launcher:hover{background:#7d1a20}
 .chat{position:fixed;z-index:70;right:0;bottom:0;width:100%;height:min(640px,92vh);background:#fff;display:flex;flex-direction:column;border:2px solid var(--navy)}
 .chat[hidden]{display:none}
 @media(min-width:520px){.chat{right:16px;bottom:16px;width:390px;border-radius:10px;overflow:hidden}}
 .chat header{background:var(--navy);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.chat-id{display:flex;align-items:center;gap:12px}
+.chat-id img{display:block;flex:none}
 .chat header small{display:block;font-size:13px;opacity:.9}
 .chat-close{background:none;border:0;color:#fff;font-size:30px;line-height:1;cursor:pointer;padding:0 6px}
 .chat-log{flex:1;overflow-y:auto;padding:14px;background:var(--grey);display:flex;flex-direction:column;gap:10px}
@@ -355,3 +359,7 @@ footer .cols .i3d img{width:100%;height:100%;background:none;padding:0;margin:0;
 .launcher,.launcher:hover{background:var(--red);border-radius:999px;padding:14px 22px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .launcher:hover{background:#7d1a20}
 .launcher.away{visibility:hidden}
+
+/* Bouton flottant de Jae : avatar et texte sur une ligne */
+#chat-launcher{display:flex;flex-direction:row;white-space:nowrap;align-items:center;gap:10px;padding:6px 20px 6px 6px}
+#chat-launcher[hidden]{display:none}
