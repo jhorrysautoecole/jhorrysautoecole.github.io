@@ -388,6 +388,7 @@
       inputBox.appendChild(row);
     }
     inputBox.appendChild(form); field.focus();
+    if (!spare) prepareToken();
   }
   /* Secours si l'IA est indisponible : le formulaire guidé reprend ce qui est déjà connu */
   function guided() {
@@ -410,8 +411,18 @@
       document.head.appendChild(s);
     });
   }
-  /* Un jeton anti-robot neuf par question */
+  /* Un jeton anti-robot neuf par message, préparé d'avance (valable 5 minutes) */
+  var spare = null;
+  function prepareToken() {
+    if (!aiReady()) return;
+    var s = spare = { at: Date.now(), p: newToken() };
+    s.p.catch(function () { if (spare === s) spare = null; });
+  }
   function getToken() {
+    var s = spare; spare = null;
+    return s && Date.now() - s.at < 240000 ? s.p.catch(newToken) : newToken();
+  }
+  function newToken() {
     return loadTurnstile().then(function () {
       return new Promise(function (ok, ko) {
         var timer = setTimeout(function () { ko(new Error("délai")); }, 30000);
