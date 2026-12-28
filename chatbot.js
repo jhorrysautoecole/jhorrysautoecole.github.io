@@ -24,8 +24,9 @@
     for (var i = 0; i < 4; i++) end += abc.charAt(Math.floor(Math.random() * abc.length));
     return "JH-" + String(d.getFullYear()).slice(2) + two(d.getMonth() + 1) + two(d.getDate()) + "-" + end;
   }
-  /* Mesure d'audience : sans effet tant que config.js n'a pas de code GoatCounter */
+  /* Mesure d'audience : GA4, et GoatCounter si config.js contient un code */
   function track(name) {
+    if (typeof window.gtag === "function") window.gtag("event", name.replace(/-/g, "_"));
     if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true });
   }
 
