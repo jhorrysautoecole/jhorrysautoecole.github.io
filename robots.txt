@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jhorrysautoecole.github.io/sitemap.xml
