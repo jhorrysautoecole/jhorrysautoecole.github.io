@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jhorrysautoecole.github.io/sitemap.xml
+Sitemap: https://jhorrysautoecole.com/sitemap.xml
